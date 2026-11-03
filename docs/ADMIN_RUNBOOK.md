@@ -88,6 +88,7 @@ preview: the helper explicitly selects a working copy.
 | Saved gallery display count | **18** |
 | Python package versions (after merging a Dependabot PR) | **22**; see [Package updates](administration/deployment/PACKAGE_UPDATES.md) |
 | Music details (genre, composer, performer, ...) | None: edit them on the live music page, then **8** brings them home |
+| Listening-history music ranking | Prepare/review with `backend/music_history_update.py`, publish with `backend/publish_music_history.py`; see [music workflow](features/music/SPOTIFY.md) |
 
 Option **1** is not a comprehensive list of all website changes. Option **15**
 reloads the app and verifies the homepage, but that does not replace checking the
@@ -289,6 +290,16 @@ See [travel details](features/travel/TRAVEL_MAP.md) for reference-data generatio
 its original photo counts and first-deployment narrative are historical.
 
 ## Spotify automatic refresh
+
+**Current status, November 2, 2026:** music now uses verified personal listening
+history to rank the existing 2,461-song catalog. The former daily top-50 task
+1550031 is disabled so it cannot overwrite this ranking. The following automatic
+affinity-refresh notes describe the previous workflow; do not reenable it or run
+its force-refresh command for routine music updates. See the current
+[listening-history publication procedure](features/music/SPOTIFY.md).
+The latest published history ends November 1 at 22:01:25 UTC; all 25 public API
+pages were verified against the reviewed ranking. No replacement history refresh
+schedule was installed. Nightly database backups remain enabled.
 
 Recorded deployment on 2026-10-17:
 

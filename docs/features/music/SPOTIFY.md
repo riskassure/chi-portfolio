@@ -1,9 +1,66 @@
-# Automatic Spotify top tracks (current workflow)
+# Listening-history ranking (current workflow)
+
+The owner selected the existing catalog/playlists only on November 2, 2026.
+The page now ranks the 2,461 existing catalog songs by duration-verified personal
+listening history, rather than Spotify's top-50 affinity ranking. Only records
+lasting at least 30 seconds count, within the preceding six calendar months in
+UTC. Ties use total qualifying listening time, then exact Spotify track ID.
+Songs without qualifying plays remain after songs with plays. Songs outside the
+existing catalog are excluded; alternate recordings are not matched by title.
+
+`backend/music_history_update.py` prepares an aggregate JSON publication against
+a consistent live snapshot and an imported private history database. It preserves
+the source catalog and editorial overrides. Application checks the reviewed music
+tables for concurrent changes, creates and verifies a full backup, and replaces
+only `music_publication` and `music_publication_meta` in one transaction.
+
+For another update, preserve the original ZIP and keep raw listening data outside
+Git. Import with `services.music.spotify_history.import_history`, obtain a fresh
+snapshot with `backend/download_live_database.py`, then run:
+
+```powershell
+python backend/music_history_update.py prepare --database SNAPSHOT.db --history PRIVATE_HISTORY.db --archive SPOTIFY.zip --scope catalog --output dist/music-publication.json
+```
+
+Replace the uppercase placeholders with actual paths; quote paths with spaces.
+Use new output filenames. Review against a separate database copy with
+`music_history_update.py apply --database REVIEW.db --payload dist/music-publication.json --backups dist/music-review-backups`.
+Verify ranks, counts, history cutoff, pagination, and preservation of other tables.
+After review, publication uses the existing private PythonAnywhere API and SSH
+connections:
+
+```powershell
+python backend/publish_music_history.py --payload dist/music-publication.json --receipt dist/music-publication-receipt.json --apply
+```
+
+This helper disables only matching `services.music.spotify_top` scheduled tasks
+and records their previous configuration in the receipt before applying. It
+does not upload raw listening records, replace the live database, or reload code.
+If a result is uncertain, inspect the live API and receipt before retrying; an
+affinity task may already be disabled. Backup tasks are left unchanged.
+No monthly importer or daily rolling-history job is installed by this command.
+The displayed counts remain a snapshot until another reviewed update is published.
+Do not reenable the old top-50 job or use its local **Update now** endpoint: it
+would replace the listening-history ranking. Obtain fresh exports for new plays.
+
+November 2 publication: 2,461 songs, 415 with qualifying plays, 1,287 qualifying
+catalog plays; history through November 1 at 22:01:25 UTC. Production task
+1550031 (the former daily top-50 refresh) was disabled and verified before
+publication. The nightly database backup task was not changed. All 25 public API
+pages matched the reviewed rows and metadata; the music page returned HTTP 200.
+Local receipt: `dist/spotify-review/publication-receipt.json`.
+Server backup: `/home/cwoo/backups/before-music-history-71afc7aac642453e840bab34c17e365e.db`.
+The private history import added 1,012 records after a verified private backup;
+the ZIP fingerprint was recorded to prevent duplicate automatic imports. The
+normal conservative bring-home helper installed the published ranking in a new
+local working copy, preserving previous copies and one local photo-import draft.
+
+## Previous automatic Spotify top tracks workflow
 
 Source context: `backend/src/services/music`. Bare filenames and
 relative implementation paths below refer to that source directory.
 
-The current music connection uses read-only `user-top-read` permission, not
+The previous API connection uses read-only `user-top-read` permission, not
 exported listening history. It reads up to 50 tracks in Spotify's `medium_term`
 ranking (approximately six months), preserving Spotify's returned order. This
 is an affinity ranking, not an exact count of plays or a complete listening log.

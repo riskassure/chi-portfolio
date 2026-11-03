@@ -22,7 +22,7 @@ Committing code does not publish it to the website.
 | [Package updates](administration/deployment/PACKAGE_UPDATES.md) | Dependabot PRs for new package versions, and option 22 to install them on PythonAnywhere; undoing an update; adding a package |
 | [Live files vs main](administration/deployment/LIVE_DRIFT_CHECK.md) | Read-only check of which files on the live site differ from `main`, and what to do about each |
 | [Travel map](features/travel/TRAVEL_MAP.md) | Map editing, reference data, photo bindings and gallery settings |
-| [Spotify](features/music/SPOTIFY.md) | Current top-track workflow; older export workflow is labeled separately |
+| [Spotify](features/music/SPOTIFY.md) | Current listening-history ranking and publication; previous top-50 API workflow retained for reference |
 | [Google Photos](features/photography/GOOGLE_PHOTOS.md) | Photo import implementation and setup |
 | [Math authoring](features/math/AUTHORING_STANDARDS.md) | Mathematics content conventions |
 | [Adding a math entry](features/math/ADDING_ENTRIES.md) | Local create/preview/save steps and reviewed publication |
