@@ -1,5 +1,25 @@
 # Listening-history ranking (current workflow)
 
+## Scheduled export and review
+
+The request task checks daily at 9 a.m. Pacific. Starting December 1, 2026,
+it requests Extended Streaming History on the first eligible run each month.
+It uses the signed-in Spotify session and checks for an existing or pending
+request before submitting. November is already complete.
+
+The export and review task checks Gmail every six hours. When Spotify sends a
+new Extended Streaming History export, the task downloads and validates the ZIP,
+deduplicates it by checksum, and prepares a separate local review database using
+the existing catalog. Private state and review artifacts belong in ignored
+`dist/spotify-monthly/`. The chat receives the top ten, play counts, rank changes
+where comparison is available, coverage dates, and a link to the full rankings.
+
+Publication requires Chi's approval and a fresh check for live changes. The
+first new export will verify scheduled access to Gmail, the signed-in browser,
+and the local project. The task reports any step that needs Chi's help.
+
+## Ranking and reviewed publication
+
 The owner selected the existing catalog/playlists only on November 2, 2026.
 The page now ranks the 2,461 existing catalog songs by duration-verified personal
 listening history, rather than Spotify's top-50 affinity ranking. Only records
